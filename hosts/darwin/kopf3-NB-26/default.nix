@@ -66,6 +66,17 @@
   launchd.user.envVariables.JAVA_TOOL_OPTIONS = "-Dapple.awt.UIElement=true";
   home-manager.users.maxvissing.home.sessionVariables.JAVA_TOOL_OPTIONS = "-Dapple.awt.UIElement=true";
 
+  # T3 Code is reached remotely over Tailscale, and a sleeping Mac takes both
+  # down. Locking turns the display off, and the macOS default then sleeps the
+  # machine within minutes. Keep it awake on the charger only (`-c`); battery
+  # keeps its normal sleep. `power.sleep.computer` is not used because its
+  # `systemsetup` call applies to every power source. A closed lid without an
+  # external display still sleeps - that is hardware, not this setting.
+  system.activationScripts.postActivation.text = lib.mkAfter ''
+    echo "keeping kopf3 awake on AC power..." >&2
+    /usr/bin/pmset -c sleep 0
+  '';
+
   # Work Mac: fixed Homebrew update slots Tue + Thu 10:00 (launchd runs a
   # missed slot on next wake), plus a login catch-up guarded by the same
   # 3-day minimum interval as the private Mac - protects against double runs.
