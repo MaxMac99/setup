@@ -58,6 +58,14 @@
   # it does not inherit the user's session environment.
   home-manager.users.maxvissing.home.sessionVariables.HOMEBREW_CASK_OPTS = "--appdir=~/Applications";
 
+  # Maven's forked test JVM (surefire's ForkedBooter) registers as a Dock app
+  # and steals focus as soon as a test touches AWT, with no window to show.
+  # UIElement keeps every JVM a background process while AWT still works.
+  # launchd covers IntelliJ and other GUI-launched builds (after re-login);
+  # the session variable covers shells that are already open.
+  launchd.user.envVariables.JAVA_TOOL_OPTIONS = "-Dapple.awt.UIElement=true";
+  home-manager.users.maxvissing.home.sessionVariables.JAVA_TOOL_OPTIONS = "-Dapple.awt.UIElement=true";
+
   # Work Mac: fixed Homebrew update slots Tue + Thu 10:00 (launchd runs a
   # missed slot on next wake), plus a login catch-up guarded by the same
   # 3-day minimum interval as the private Mac - protects against double runs.
