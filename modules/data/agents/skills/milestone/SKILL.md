@@ -1,6 +1,6 @@
 ---
 name: milestone
-description: Only when the user explicitly asks for the milestone workflow, or the concept workflow hands over: implement an approved concept document (~/concepts/<slug>/concept.md) step by step through subagents, commit each step, review once, open one pull request per repository and get CI green.
+description: Only when the user explicitly asks for the milestone workflow: implement an approved concept document (~/concepts/<slug>/concept.md) through subagents - one milestone (M1.2), one phase (phase 1) or everything that needs nobody (all) - committing each step, then review once and open one pull request per repository when the concept is done.
 hooks:
   Stop:
     - hooks:
@@ -10,28 +10,33 @@ hooks:
 
 # Milestone workflow
 
-Work off every open step of an approved concept, then ship it. You steer; a
-subagent does each step; you check its diff and commit. You stop only for a
-question, a CI that stays red, or the user's merge.
+Work off the open steps of an approved concept within the scope the user named,
+then pause, or ship when nothing is left. You steer; a subagent does each step;
+you check its diff and commit.
 
 **After a compaction, or whenever unsure where you are: read the concept
 document first.** It is the state; this conversation is not.
 
 ## 1. Orient
 
-1. The concept document is the path you were given, else the one in
+1. Arguments: `<slug or path> [M<p>.<m> | phase <p> | all]`, scope `all` when
+   omitted. The document is `~/concepts/<slug>/concept.md`, else the one in
    `~/concepts/.active/${CLAUDE_SESSION_ID}`. None: ask which.
 2. Register it, so the stop gate can find it:
    `mkdir -p ~/concepts/.active && echo <absolute path> > ~/concepts/.active/${CLAUDE_SESSION_ID}`
-3. It must say `Status: approved` or `building`; else stop and say why.
-   Set `Status: building`.
+3. It must say `Status: approved`, `paused` or `building`; else stop and say
+   why. Write the scope as `Until: M1.2 | phase 1 | all` and set
+   `Status: building`.
 4. Read the top layer (Decisions and Out of scope bind every step) and the
-   agent layer. Resume at the first open step.
-5. Per repository: on the concept's branch, `git status --short` clean. Mismatch: ask.
+   agent layer. Per repository: on the concept's branch, `git status --short`
+   clean. Mismatch: ask.
+5. Say in one line what this run covers. With `all`, also list the steps it
+   will skip because they need the user (section 3).
 
 ## 2. The step loop
 
-For each open step, in order:
+Work the steps in scope in order: `[ ]` and `[~]` are open, `[x]` is done. A
+milestone whose `Depends on` is not done is skipped like a `Needs user` step.
 
 1. **Delegate** with the `Agent` tool, `model` always set (table below). The
    brief, nothing more:
@@ -50,10 +55,11 @@ For each open step, in order:
    with the reason, once; then fix it yourself or ask the user.
 3. **Commit** per the `conventional-commits` skill, explicit paths, one
    step one commit.
-4. **Tick** the step in the document, update `Progress:` and the phase's
-   Status, and rename the thread `<title> · <k>/<n>` (`t3_thread_update`).
-
-At the end of a phase, run its repository's step checks once more together.
+4. **Tick** the step `[x]`, update `Progress:` and the milestone's row in the
+   Phases table, rename the thread `<title> · <k>/<n>` (`t3_thread_update`).
+5. **After each milestone**: run its step checks once more together, push the
+   branch, then **sharpen** the next milestone's steps with what you learned
+   (files, checks, notes). Change the top layer only through the user.
 
 | Model | For |
 | --- | --- |
@@ -66,9 +72,31 @@ summarise them.
 
 **The plan is wrong** (step too big, missing dependency, contradicts the
 code): fix the agent layer yourself if the top layer's decisions still hold, and
-log it under Clarifications. If a decision would change, ask (section 5).
+log it under Clarifications. If a decision would change, ask (section 6).
 
-## 3. Before the pull request
+## 3. Steps that need the user
+
+- **Scope is a milestone or a phase**: the user is around. Ask exactly what
+  the step's `Needs user` says, set `Status: waiting-user`, end the turn, and
+  continue on the answer.
+- **Scope is `all`**: nobody is around. Mark the step `[~]`, and every later
+  step of its milestone and every milestone depending on it, then go on with
+  the next independent milestone.
+
+## 4. End of the scope
+
+When no `[ ]` step is left in scope:
+
+- **`[ ]` steps remain outside the scope** (a milestone or phase run): push,
+  set `Status: paused`, rename `<title> · ⏸ <k>/<n>`, and report in at most
+  five lines: what was done, CI state of the push, what comes next and which
+  of it needs the user.
+- **No `[ ]` step is left anywhere**: ship it (section 5), listing `[~]` steps
+  in the PR body under `## Waiting on the user`. With `[~]` steps left, the
+  final report names each with its `Needs user`, and the thread is renamed
+  `<title> · ⏸ <n> waiting` after CI is green.
+
+## 5. Ship
 
 1. Run the repository's "Before push" checks from the agent layer.
 2. Run the `code-review` skill once: `high` against `origin/<default>...HEAD`.
@@ -78,36 +106,29 @@ log it under Clarifications. If a decision would change, ask (section 5).
    where they live - the repository's `CLAUDE.md` (`## Commands`, traps), an
    existing decision log, or a code comment. Short, no plan prose. Commit as
    `docs: …`. Nothing lasting: skip.
-
-## 4. Pull request and CI
-
-Per repository, in the concept's order:
-
-1. `git push -u origin <branch>`, then open the PR per the `pr` skill. Body:
-   - `## Progress` - phases and steps, ticked
-   - `## Assumptions` - from the agent layer
-   - `## Changed tests and CI` - the output of
-     `git diff --stat origin/<default>...HEAD -- <test and CI paths>`, or "none"
-   - `## Review notes` - unfixed findings
-   - `## Not verified` - deploys, host effects, anything no check covers
-2. Rename the thread `<title> · CI` and wait for the checks.
-3. **Red**: read the failure through a haiku subagent, fix, commit, push.
-   Third attempt with `opus`. Still red: section 5.
-4. **Green**: set `Status: waiting-merge`, rename `<title> · ✓ green`, call
-   `watch_pull_request`, report the PR link in one line and end the turn.
-5. **Merged**: the next repository's PR, or with the last one set
+4. Per repository, in the concept's order: `git push -u origin <branch>`, then
+   open the PR per the `pr` skill. Body: `## Progress` (milestones and steps,
+   ticked), `## Waiting on the user`, `## Assumptions`, `## Changed tests and
+   CI` (`git diff --stat origin/<default>...HEAD -- <test and CI paths>`, or
+   "none"), `## Review notes`, `## Not verified`.
+5. Rename `<title> · CI` and wait for the checks. **Red**: read the failure
+   through a haiku subagent, fix, commit, push; the third attempt with
+   `opus`; still red: section 6. **Green**: set `Status: waiting-merge`,
+   rename `<title> · ✓ green`, call `watch_pull_request`, report the link and
+   end the turn.
+6. **Merged**: the next repository's PR, or with the last one set
    `Status: done`, rename `<title> · ✓ merged`, delete
    `~/concepts/.active/${CLAUDE_SESSION_ID}`.
 
-## 5. Stopping for the user
+## 6. Stopping for the user
 
 Only for a decision the top layer does not cover, a missing permission, or CI
 red after three attempts. Set `Status: waiting-user`, rename the thread
 `<title> · ❓`, ask in the style of the `interview` skill, and end the turn. On
 the answer: record it, `Status: building`, continue.
 
-The stop gate blocks ending a turn while `Status: building` and steps are
-open. That is the point: do not end a turn with a progress report.
+The stop gate blocks ending a turn while `Status: building` and steps in scope
+are open. That is the point: do not end a turn with a progress report.
 
 ## Rules
 

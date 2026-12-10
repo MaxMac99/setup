@@ -13,8 +13,10 @@ of `milestone`: the user reviews and commits each step.
 The document is the file the user named, else the `~/concepts/*/concept.md`
 with `Status: approved` or `building`. Several or none: ask which.
 
-Take the first step whose checkbox is open. Read the document's Decisions and
-Out of scope before touching code; they bind this step. Start with the progress
+Take the first open step: `[ ]`, or `[~]` (skipped by an unattended run
+because it needs the user). Read the document's Decisions and Out of scope
+before touching code; they bind this step. A step with `Needs user` starts by
+asking the user exactly that. Start with the progress
 line, on its own:
 
 ```text
