@@ -93,8 +93,10 @@ your confidence is high.
 - **Summary**: three to five bullets - what is different when it is done, and
   which repositories it touches.
 - **Design**: three to five bullets led by 🟢 new, 🟠 changed, ⚪ unchanged
-  (drop a kind that is empty), then one mermaid diagram (at most ~15 nodes)
-  coloured the same way:
+  (drop a kind that is empty), then mermaid diagrams - as many as help, each
+  answering one question (what changes, how something flows, which states
+  exist), each with a one-line caption and at most ~15 nodes. Load the
+  `diagram` skill for the type. Colour structure diagrams the same way:
 
   ```text
   classDef new fill:#d3f9d8,stroke:#2b8a3e,color:#1b4332
