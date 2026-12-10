@@ -22,20 +22,7 @@ Three levels below the concept, never a fourth:
 | Milestone | one checkable outcome that leaves everything working | one short run, 10-60 min |
 | Step | one commit with one check | one subagent call |
 
-## 1. Sort first, if the message is a list
-
-A message with several loose points - improvements, bugs, wishes - is sorted
-before anything is asked. Read just enough of the code to place each point,
-then propose, in one message:
-
-- the points merged where they are the same thing,
-- grouped into phases and milestones, each with the points it covers,
-- points that belong elsewhere (another repository, no relation) listed as
-  **separate**, with a suggestion: own concept, or do it directly.
-
-Ask "Does the grouping fit?" and continue only on yes. A single idea skips this.
-
-## 2. Start or resume
+## 1. Start or resume
 
 The document is `~/concepts/<slug>/concept.md`, slug lowercase and hyphenated.
 It lives outside every repository and is **never committed**. If it exists,
@@ -75,18 +62,42 @@ screen, bullets, no checkboxes, plain language. It shows what the concept
 does, not why: the user knows their decisions. Everything below is the
 **agent layer**.
 
+## 2. Overview, then sort
+
+Ask about the whole first, at most three questions, one at a time per the
+`interview` skill, and only what the message does not already say:
+
+- What should be different when it is done?
+- What matters most, what can wait?
+- What is certainly not part of it?
+
+Record the answers in Summary and Out of scope. A single idea skips the
+sorting below.
+
+A message with several loose points - improvements, bugs, wishes - is then
+sorted against these answers. Read just enough of the code to place each
+point, then propose, in one message:
+
+- the points merged where they are the same thing,
+- grouped into phases and milestones in the order of the user's priorities,
+  each with the points it covers,
+- points that do not serve the goal, or belong elsewhere, listed as
+  **separate**, with a suggestion: own concept, or do it directly.
+
+Ask "Does the grouping fit?" and continue only on yes.
+
 ## 3. Interview and explore
 
-Load the `interview` skill and follow it, recording into this document: each
-answer becomes a numbered entry under `### Decisions`, or a bullet under Out
-of scope, plus a line under `### Clarifications` (`#### Session <date>`).
-After a sorted list, interview
-theme by theme. Explore what the idea touches - in parallel, each subagent with
-an explicit `model`: `Explore` (haiku) for where things are,
-`codebase-pattern-finder` (sonnet) for existing patterns,
-`analyst-architecture` (sonnet) for decisions and risks. Load the
-`architecture` skill when the design moves boundaries. Stop asking as soon as
-your confidence is high.
+Explore first, in parallel, each subagent with an explicit `model`: `Explore`
+(haiku) for where things are, `codebase-pattern-finder` (sonnet) for existing
+patterns, `analyst-architecture` (sonnet) for decisions and risks. Load the
+`architecture` skill when the design moves boundaries.
+
+Then load the `interview` skill and follow it, theme by theme in the order of
+the grouping. Record into this document: each answer becomes a numbered entry
+under `### Decisions`, or a bullet under Out of scope, plus a line under
+`### Clarifications` (`#### Session <date>`). The decisions you take yourself
+go under `### Decisions` too, marked `(default)`, once the user has seen them.
 
 ## 4. Write the top layer
 
