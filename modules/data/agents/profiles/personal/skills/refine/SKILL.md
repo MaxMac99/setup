@@ -8,7 +8,7 @@ description: Only when the user explicitly asks for the refine workflow: refine 
 Refine a ticket that is too vague to implement. The user's message names the
 issue number, optionally followed by `--deep`.
 
-Load the `refinement-loop` and `github-issues` skills.
+Load the `refinement-loop` skill.
 
 ## 1. Fetch
 
