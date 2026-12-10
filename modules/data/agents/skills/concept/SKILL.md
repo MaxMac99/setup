@@ -105,9 +105,16 @@ your confidence is high.
 - **Phases**: start with the legend line
   `✅ fertig · 🔨 läuft · ⏳ wartet auf dich · ⬜ offen` (in the document's
   language). Per phase a `### <emoji> Phase <p>: <theme>` heading with one or
-  two bullets on what it achieves; under it per milestone a line
-  `<emoji> **M<p>.<m> <outcome>** · <repo>` followed by one to three short
-  bullets: what changes, and anything the user must do, led by 👉.
+  two bullets on what it achieves. Under it each milestone is its own
+  blockquote, so it reads as nested in the phase:
+
+  ```markdown
+  > ⏳ **M2.2 <outcome>** · <repo>
+  > - <what changes>
+  > - 👉 Du: <what the user must do>
+  ```
+
+  One to three bullets per milestone; a blank line between milestones.
 - **Emojis** only where they carry a status or a kind, never as decoration.
   The header fields stay plain text: the stop gate reads them.
 - **Pull requests**: one per repository for the whole concept. Name a second PR
