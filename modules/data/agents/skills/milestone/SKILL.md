@@ -93,8 +93,7 @@ Per repository, in the concept's order:
 2. Rename the thread `<title> · CI` and wait for the checks.
 3. **Red**: read the failure through a haiku subagent, fix, commit, push.
    Third attempt with `opus`. Still red: section 5.
-4. **Green**: if the `coderabbit-round` skill is available, run it once.
-   Then set `Status: waiting-merge`, rename `<title> · ✓ green`, call
+4. **Green**: set `Status: waiting-merge`, rename `<title> · ✓ green`, call
    `watch_pull_request`, report the PR link in one line and end the turn.
 5. **Merged**: the next repository's PR, or with the last one set
    `Status: done`, rename `<title> · ✓ merged`, delete
