@@ -1,5 +1,10 @@
 # opencode workflow
 
+> ⚠️ **Outdated.** This describes the workflow before PR #77. The current one
+> is in the `concept` and `milestone` skills (`modules/data/agents/skills/`);
+> `plan`, `plan-next` and `review-all` no longer exist. This file goes with the
+> removal of opencode.
+
 Design notes for how opencode is set up to work: plan or refine → implement →
 review → small commits → pull request. The wiring lives in
 `modules/apps/opencode/`; the rework that produced this shape is
