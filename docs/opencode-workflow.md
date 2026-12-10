@@ -1,7 +1,8 @@
 # opencode workflow
 
 > ⚠️ **Outdated.** This describes the workflow before PR #77. The current one
-> is in the `concept` and `milestone` skills (`modules/data/agents/skills/`);
+> is in [concept-workflow.md](concept-workflow.md) and the `concept` and
+> `milestone` skills (`modules/data/agents/skills/`);
 > `plan`, `plan-next` and `review-all` no longer exist. This file goes with the
 > removal of opencode.
 

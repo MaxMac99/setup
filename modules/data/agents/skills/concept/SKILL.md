@@ -101,6 +101,9 @@ go under `### Decisions` too, marked `(default)`, once the user has seen them.
 
 ## 4. Write the top layer
 
+`example.md` next to this file is a finished concept in this format; read it
+before writing the top layer.
+
 - **Summary**: three to five bullets - what is different when it is done, and
   which repositories it touches.
 - **Design**: mermaid diagrams - as many as help, each answering one question
