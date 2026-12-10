@@ -16,7 +16,7 @@ pointer="$HOME/concepts/.active/$sid"
 doc=$(head -n 1 "$pointer")
 [ -f "$doc" ] || exit 0
 
-field() { sed -n "s/^$1:[[:space:]]*//p" "$doc" | head -n 1; }
+field() { sed -n "s/^\(- \)\{0,1\}$1:[[:space:]]*//p" "$doc" | head -n 1; }
 [ "$(field Status)" = "building" ] || exit 0
 
 until=$(field Until)

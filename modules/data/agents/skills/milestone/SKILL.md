@@ -27,7 +27,7 @@ document first.** It is the state; this conversation is not.
 3. It must say `Status: approved`, `paused` or `building`; else stop and say
    why. Write the scope as `Until: M1.2 | phase 1 | all` and set
    `Status: building`.
-4. Read the top layer (Decisions and Out of scope bind every step) and the
+4. Read Out of scope and `### Decisions` (both bind every step) and the
    agent layer. Per repository: on the concept's branch, `git status --short`
    clean. Mismatch: ask.
 5. Say in one line what this run covers. With `all`, also list the steps it
@@ -55,8 +55,9 @@ milestone whose `Depends on` is not done is skipped like a `Needs user` step.
    with the reason, once; then fix it yourself or ask the user.
 3. **Commit** per the `conventional-commits` skill, explicit paths, one
    step one commit.
-4. **Tick** the step `[x]`, update `Progress:` and the milestone's row in the
-   Phases table, rename the thread `<title> · <k>/<n>` (`t3_thread_update`).
+4. **Tick** the step `[x]`, update `Progress:` and the milestone's status in
+   its `**M<p>.<m> …** · <repo> · <status>` line under Phases, rename the
+   thread `<title> · <k>/<n>` (`t3_thread_update`).
 5. **After each milestone**: run its step checks once more together, push the
    branch, then **sharpen** the next milestone's steps with what you learned
    (files, checks, notes). Change the top layer only through the user. After
@@ -74,8 +75,8 @@ Never read whole logs or large files in this thread; have a haiku subagent
 summarise them.
 
 **The plan is wrong** (step too big, missing dependency, contradicts the
-code): fix the agent layer yourself if the top layer's decisions still hold, and
-log it under Clarifications. If a decision would change, ask (section 6).
+code): fix the agent layer yourself if `### Decisions` still hold, and
+log it under `### Clarifications`. If a decision would change, ask (section 6).
 
 ## 3. Steps that need the user
 
@@ -126,7 +127,7 @@ When no `[ ]` step is left in scope:
 
 ## 6. Stopping for the user
 
-Only for a decision the top layer does not cover, a missing permission, or CI
+Only for a decision `### Decisions` does not cover, a missing permission, or CI
 red after three attempts. Set `Status: waiting-user`, rename the thread
 `<title> · ❓`, ask in the style of the `interview` skill, and end the turn. On
 the answer: record it, `Status: building`, continue.

@@ -44,17 +44,15 @@ read it and continue where its `Status:` says.
 Otherwise write the skeleton right away, so every answer has a home:
 
 ```markdown
-Status: draft
-Progress: —
-Until: —
-Repos: <owner/name>, …
-Mode: —
+- Status: draft
+- Progress: —
+- Until: —
+- Repos: <owner/name>, …
+- Mode: —
 
 # <title>
 
-<two or three sentences: the problem, for whom, what done looks like>
-
-## Decisions
+## Summary
 
 ## Out of scope
 
@@ -62,24 +60,27 @@ Mode: —
 
 ## Phases
 
-| # | Milestone | Repo | Status |
-| --- | --- | --- | --- |
-
-## Clarifications
-
 ---
 
 ## Agent
+
+### Decisions
+
+### Clarifications
 ```
 
-Everything above `## Agent` is the **top layer**: at most about one screen, no
-checkboxes, plain language. Everything below is the **agent layer**.
+The header is a list so each field renders on its own line; the stop gate
+reads it. Everything above `## Agent` is the **top layer**: at most about one
+screen, bullets, no checkboxes, plain language. It shows what the concept
+does, not why: the user knows their decisions. Everything below is the
+**agent layer**.
 
 ## 3. Interview and explore
 
 Load the `interview` skill and follow it, recording into this document: each
-answer becomes a numbered entry under Decisions or Out of scope, plus a line
-under Clarifications (`### Session <date>`). After a sorted list, interview
+answer becomes a numbered entry under `### Decisions`, or a bullet under Out
+of scope, plus a line under `### Clarifications` (`#### Session <date>`).
+After a sorted list, interview
 theme by theme. Explore what the idea touches - in parallel, each subagent with
 an explicit `model`: `Explore` (haiku) for where things are,
 `codebase-pattern-finder` (sonnet) for existing patterns,
@@ -89,14 +90,18 @@ your confidence is high.
 
 ## 4. Write the top layer
 
+- **Summary**: three to five bullets - what is different when it is done, and
+  which repositories it touches.
 - **Design**: one mermaid diagram (at most ~15 nodes) of what changes, plus at
   most five bullets.
-- **Phases** table: one row per milestone (`M<p>.<m> <outcome>`), with its
-  phase number and repository.
+- **Phases**: per phase a `### Phase <p>: <theme>` heading with one or two
+  bullets on what it achieves; under it per milestone a line
+  `**M<p>.<m> <outcome>** · <repo> · <status>` followed by one to three short
+  bullets: what changes, and anything the user must do.
 - **Pull requests**: one per repository for the whole concept. Name a second PR
   in the same repository only when an order is forced across a merge or deploy
-  (migration before code, library release before consumer), and say why under
-  Decisions. Several repositories: name their order.
+  (migration before code, library release before consumer), and record why
+  under `### Decisions`. Several repositories: name their order there.
 
 ## 5. Approve
 
@@ -113,7 +118,8 @@ On approval set `Status: approved` and `Mode:`.
 ## 6. Write the agent layer
 
 Still on the current model, with the whole interview in context. Prepare in
-enough detail that an evening run needs nobody. Write below `## Agent`:
+enough detail that an evening run needs nobody. Write below `## Agent`,
+between `### Decisions` and `### Clarifications`:
 
 ```markdown
 ### Checks
@@ -144,7 +150,7 @@ enough detail that an evening run needs nobody. Write below `## Agent`:
   `Cargo.toml`, `package.json`, `pom.xml`, …). A step check is targeted to the
   module, class or file and runs in about two minutes; the full suite is CI's.
 - **Needs user** marks a step only the user can do: sudo, a rebuild or deploy,
-  a manual test, a credential, a decision outside the top layer. Put it in its
+  a manual test, a credential, a decision not yet recorded. Put it in its
   own step, so the rest of the milestone stays automatable. Never use it for
   something a subagent could find out.
 - **Each step** is one commit, verifiable by its check, and leaves the

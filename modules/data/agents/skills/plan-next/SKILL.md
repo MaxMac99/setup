@@ -14,7 +14,7 @@ The document is the file the user named, else the `~/concepts/*/concept.md`
 with `Status: approved` or `building`. Several or none: ask which.
 
 Take the first open step: `[ ]`, or `[~]` (skipped by an unattended run
-because it needs the user). Read the document's Decisions and Out of scope
+because it needs the user). Read the document's Out of scope and `### Decisions`
 before touching code; they bind this step. A step with `Needs user` starts by
 asking the user exactly that. Start with the progress
 line, on its own:
@@ -48,7 +48,7 @@ only what the step names.
 If the step is too big, depends on something not yet done, or contradicts what
 you found, stop before improvising. Propose the change to the plan (split,
 reorder, new decision), apply it on the user's yes, and log it under
-Clarifications. Correcting an earlier decision is fine; hiding it is not.
+`### Clarifications`. Correcting an earlier decision is fine; hiding it is not.
 
 ## 5. Hand over
 
