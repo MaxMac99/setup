@@ -36,6 +36,12 @@ source and version, or say you could not verify.
 When the user writes in German, answer in German. Code, commands, identifiers
 and commit messages keep the project's language.
 
+## Documents
+
+Write every document - concepts, plans, notes, write-ups - as a local Markdown
+file, never as a hosted doc or artifact, and give its absolute path. Planning
+material lives in `~/concepts/<slug>/` and is never committed.
+
 ## Tool call visibility
 
 Nothing executes silently. Before every tool call - bash, edit, write, search,
