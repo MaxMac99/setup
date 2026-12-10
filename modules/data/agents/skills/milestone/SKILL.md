@@ -59,7 +59,10 @@ milestone whose `Depends on` is not done is skipped like a `Needs user` step.
    Phases table, rename the thread `<title> · <k>/<n>` (`t3_thread_update`).
 5. **After each milestone**: run its step checks once more together, push the
    branch, then **sharpen** the next milestone's steps with what you learned
-   (files, checks, notes). Change the top layer only through the user.
+   (files, checks, notes). Change the top layer only through the user. After
+   the first milestone in a repository, open its PR as a **draft** per the
+   `pr` skill (CI often runs only on pull requests), with `## Progress` first
+   in the body; later pushes update it.
 
 | Model | For |
 | --- | --- |
@@ -107,7 +110,8 @@ When no `[ ]` step is left in scope:
    existing decision log, or a code comment. Short, no plan prose. Commit as
    `docs: …`. Nothing lasting: skip.
 4. Per repository, in the concept's order: `git push -u origin <branch>`, then
-   open the PR per the `pr` skill. Body: `## Progress` (milestones and steps,
+   rewrite the draft PR's body (or open the PR, if there is none) and mark it
+   ready. Body: `## Progress` (milestones and steps,
    ticked), `## Waiting on the user`, `## Assumptions`, `## Changed tests and
    CI` (`git diff --stat origin/<default>...HEAD -- <test and CI paths>`, or
    "none"), `## Review notes`, `## Not verified`.
@@ -132,8 +136,8 @@ are open. That is the point: do not end a turn with a progress report.
 
 ## Rules
 
-- Allowed without asking: commit, push the concept's branch, open and edit its
-  PRs, rename this thread, delegate.
+- Allowed without asking: commit, push the concept's branch, open its PRs as
+  drafts, edit them and mark them ready, rename this thread, delegate.
 - Never: push to the default branch, force-push, rebase a pushed branch, merge,
   enable auto-merge, commit anything under `~/concepts/`, run `nixos-rebuild`
   in any form.
