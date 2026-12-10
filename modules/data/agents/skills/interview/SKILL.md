@@ -13,7 +13,17 @@ Explore first. Read the code, config and docs the decisions touch, so every
 question is grounded in what exists. Never ask what the codebase can answer.
 
 Then list the decisions to yourself, ordered so that answers which reshape
-later questions come first. Do not show the list.
+later questions come first. Do not show the list. Sort each into one of two
+kinds:
+
+- **Ask** only what the user will notice - behaviour, cost, effort for them -
+  or what is hard to reverse.
+- **Decide yourself** everything else: take your recommendation and collect
+  it for the end (see Finishing).
+
+Before each question, check what is already recorded (decisions, out of
+scope, earlier answers). Never ask what is already decided; at most confirm it
+in the closing list.
 
 ## One question
 
@@ -32,10 +42,10 @@ Two to five sentences.
 **Why it matters:** the one concrete consequence - a component that would
 exist or not, a boundary that moves, a cost.
 
-| Option | What it means |
-| --- | --- |
-| A | Fail fast, surface the error |
-| B | Retry with backoff via the existing job queue |
+| Option | What it means | What you will notice |
+| --- | --- | --- |
+| A | Fail fast, surface the error | a red job in the morning, you restart it |
+| B | Retry with backoff via the existing job queue | nothing, unless it fails for an hour |
 
 **Recommendation: B.** The reason, in one or two sentences.
 
@@ -71,5 +81,8 @@ Reply with a letter, "yes" for the recommendation, or your own answer.
 ## Finishing
 
 Stop when the remaining open points would not change what gets built, or when
-the user says so. Then summarise the decisions in at most five bullets and
+the user says so. Then show, in one message, everything you decided yourself:
+one line each, `- <decision> - <reason in a few words>`, under "I'll decide
+these myself". The user answers "ok" or picks lines to discuss; ask only about
+those. Record the rest as decisions marked `(default)`. Then summarise the decisions in at most five bullets and
 hand over to whatever produces the result: a plan, a ticket, a change.

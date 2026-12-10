@@ -1,5 +1,11 @@
 # opencode workflow
 
+> ⚠️ **Outdated.** This describes the workflow before PR #77. The current one
+> is in [concept-workflow.md](concept-workflow.md) and the `concept` and
+> `milestone` skills (`modules/data/agents/skills/`);
+> `plan`, `plan-next` and `review-all` no longer exist. This file goes with the
+> removal of opencode.
+
 Design notes for how opencode is set up to work: plan or refine → implement →
 review → small commits → pull request. The wiring lives in
 `modules/apps/opencode/`; the rework that produced this shape is
@@ -65,10 +71,8 @@ sharpens a story.
    `wt new` and launches a T3 thread bound to it. Sections that wait for
    another start once their predecessors are green.
 3. Each thread commits per step, pushes, opens its PR and watches the
-   pipeline until it is green. At kopf3 it then does one CodeRabbit round
-   (`coderabbit-round`, work profile).
-4. Each reports once: green, stuck, or new CodeRabbit comments after its
-   round.
+   pipeline until it is green.
+4. Each reports once: green or stuck.
 
 The `milestone` agent allows commit, push and `gh pr create` without a prompt
 for this workflow only. T3 does not expand opencode commands, so a launched
@@ -82,8 +86,7 @@ need a plan.
 | Scope | Knowledge skills | Workflow skills + commands | Agents |
 | --- | --- | --- | --- |
 | global | `architecture`, `conventional-commits`, `rust-workflow`, `interview`, `diagram`, `refinement-loop`, `i-have-adhd` (vendored) | `commit`, `pr`, `review-all`, `review-comments`, `concept`, `plan`, `plan-next`, `milestone`; command `/interview` | `reviewer-code`, `reviewer-tests`, `reviewer-business`, `analyst-architecture`, `codebase-pattern-finder`, `milestone` (primary) |
-| personal | `github-issues`, `github-personal` | `refine` | — |
-| work | `coderabbit-round` | — | — |
+| personal | `github-personal` | `refine` | — |
 
 Anthropic's skill collection reaches `~/.claude/skills` through
 `modules/apps/claude-code`. opencode scans that directory too, so its 17 IDs
@@ -129,7 +132,6 @@ docs/planning/plans/<slug>.md     committed step plan for one milestone, built b
 .work/
   <repo>-<branch>/     worktree per milestone, created by /milestone via wt
   refine-<n>.md        story body during /refine
-  coderabbit/          reply drafts for the CodeRabbit round
   pr-body.md           generated PR body
   commit-msg           multi-line commit message, when needed
   review-comments/     reply drafts for /review-comments, one file per thread
