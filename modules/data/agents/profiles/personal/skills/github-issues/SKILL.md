@@ -41,8 +41,9 @@ below is rejected, check `gh issue create --help` for the installed version
 before working around it.
 
 ```sh
-# Create an epic from a concept
-gh issue create --title "…" --body-file docs/planning/concepts/<slug>.md --label type:epic
+# Create an epic from a concept - its top layer only, not the agent layer
+sed '/^## Agent$/,$d' ~/concepts/<slug>/concept.md |
+  gh issue create --title "…" --body-file - --label type:epic
 
 # Create a story directly under it
 gh issue create --title "…" --body-file - --parent 42 --label type:story
