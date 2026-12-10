@@ -92,12 +92,24 @@ your confidence is high.
 
 - **Summary**: three to five bullets - what is different when it is done, and
   which repositories it touches.
-- **Design**: one mermaid diagram (at most ~15 nodes) of what changes, plus at
-  most five bullets.
-- **Phases**: per phase a `### Phase <p>: <theme>` heading with one or two
-  bullets on what it achieves; under it per milestone a line
-  `**M<p>.<m> <outcome>** · <repo> · <status>` followed by one to three short
-  bullets: what changes, and anything the user must do.
+- **Design**: three to five bullets led by 🟢 new, 🟠 changed, ⚪ unchanged
+  (drop a kind that is empty), then one mermaid diagram (at most ~15 nodes)
+  coloured the same way:
+
+  ```text
+  classDef new fill:#d3f9d8,stroke:#2b8a3e,color:#1b4332
+  classDef changed fill:#ffe8cc,stroke:#e8590c,color:#5c2b00
+  classDef same fill:#f1f3f5,stroke:#adb5bd,color:#495057
+  ```
+
+- **Phases**: start with the legend line
+  `✅ fertig · 🔨 läuft · ⏳ wartet auf dich · ⬜ offen` (in the document's
+  language). Per phase a `### <emoji> Phase <p>: <theme>` heading with one or
+  two bullets on what it achieves; under it per milestone a line
+  `<emoji> **M<p>.<m> <outcome>** · <repo>` followed by one to three short
+  bullets: what changes, and anything the user must do, led by 👉.
+- **Emojis** only where they carry a status or a kind, never as decoration.
+  The header fields stay plain text: the stop gate reads them.
 - **Pull requests**: one per repository for the whole concept. Name a second PR
   in the same repository only when an order is forced across a merge or deploy
   (migration before code, library release before consumer), and record why

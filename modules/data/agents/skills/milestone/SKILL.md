@@ -55,9 +55,10 @@ milestone whose `Depends on` is not done is skipped like a `Needs user` step.
    with the reason, once; then fix it yourself or ask the user.
 3. **Commit** per the `conventional-commits` skill, explicit paths, one
    step one commit.
-4. **Tick** the step `[x]`, update `Progress:` and the milestone's status in
-   its `**M<p>.<m> …** · <repo> · <status>` line under Phases, rename the
-   thread `<title> · <k>/<n>` (`t3_thread_update`).
+4. **Tick** the step `[x]`, update `Progress:` and the status emoji of the
+   milestone and its phase under Phases (✅ done, 🔨 in progress, ⏳ waiting
+   on the user, ⬜ open), rename the thread `<title> · <k>/<n>`
+   (`t3_thread_update`).
 5. **After each milestone**: run its step checks once more together, push the
    branch, then **sharpen** the next milestone's steps with what you learned
    (files, checks, notes). Change the top layer only through the user. After
