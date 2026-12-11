@@ -4,7 +4,7 @@
   ...
 }: {
   imports = [
-    inputs.nvf.homeManagerModules.nvf
+    inputs.nvf.homeModules.nvf
     ./autocomplete.nix
     ./autopairs.nix
     ./binds.nix
