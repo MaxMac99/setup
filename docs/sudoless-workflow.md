@@ -192,7 +192,7 @@ Formeln (`brew install <formula>`) funktionieren genauso wie Casks:
 |---|---|---|
 | Nix-Pakete in `home.packages` | `git pull && hm-switch` nach dem Renovate-Merge | – |
 | Brew-Casks/-Formeln, deren neue Version der Tap schon kennt | automatisch (LaunchAgent Di/Do) oder `brew upgrade` | – |
-| Brew-Versionen, die erst ein neuer Tap-Stand bringt | – | ja: die Taps sind Store-gepinnt, nur der Rebuild biegt sie um |
+| Brew-Versionen, die erst ein neuer Tap-Stand bringt | `git pull && hm-switch`: biegt die Taps um und startet bei Änderung direkt `brew-autoupdate` | nur wenn der neue Tap-Stand ein neueres brew braucht (brew selbst biegt nur der Rebuild um) |
 | Apps mit eigenem Updater (Spur 1) | die App selbst | – |
 | `environment.systemPackages` (git, vim, curl, rsync) | – | ja |
 
@@ -219,8 +219,9 @@ Dock, Finder, Trackpad und die übrigen Einstellungen stehen noch in
 - `environment.systemPackages`, alles unter `/etc`, nix-daemon-Settings
   (`nix.settings`, Caches, `trusted-users`)
 - nix-darwin `launchd.daemons` / `launchd.user.agents`
-- Homebrew: Tap-Umbiegen (neue Versionen für Spur 2), `brew bundle` inkl.
-  Cleanup, `.pkg`-Casks
+- Homebrew: brew selbst (`Library/Homebrew`, `bin/brew`), `brew bundle` inkl.
+  Cleanup, `.pkg`-Casks. Die Taps biegt `hm-switch` um
+  (`brewTaps` in `modules/system/darwin-homebrew.nix`).
 
 **Faustregel:** Steht es unter `home-manager.users.…`, reicht `hm-switch`.
 Steht es auf oberster Ebene eines Moduls, braucht es den Rebuild.

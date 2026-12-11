@@ -2,8 +2,52 @@
 {
   config,
   inputs,
+  lib,
+  pkgs,
   ...
-}: {
+}: let
+  # Byte-for-byte nix-homebrew's own `taps-env` (modules/default.nix,
+  # setupTaps with mutableTaps = false), so both activations point Taps at
+  # the same store path. nix-homebrew keeps it in a let; it is not exposed.
+  inherit (config.nix-homebrew) taps;
+  tapsEnv = pkgs.runCommandLocal "taps-env" {} (''
+      mkdir -p "$out"
+    ''
+    + lib.concatMapStrings (path: let
+      namespace = builtins.head (lib.splitString "/" path);
+      target = taps.${path};
+    in ''
+      mkdir -p "$out/${namespace}"
+      cp -RH "${target}" "$out/${path}"
+    '') (builtins.attrNames taps));
+
+  libraries = lib.mapAttrsToList (_: p: p.library) (lib.filterAttrs (_: p: p.enable) config.nix-homebrew.prefixes);
+in {
+  # Re-point the store-pinned taps from Home-Manager, so a tap bump (Renovate)
+  # lands with the sudoless `hm-switch` instead of waiting for darwin-rebuild.
+  # Works because nix-homebrew leaves each <prefix>/Library owned by the user;
+  # root's activation replaces the link again on the next rebuild, which is
+  # fine - it points at the same path. Sets `brewTapsChanged` for the upgrade
+  # step in darwin-brew-update.nix (all HM entries run in one shell).
+  # ⚠️ Only the taps move. brew itself (Library/Homebrew, bin/brew) is still
+  # re-pointed by the rebuild alone, so a tap that needs a newer brew than
+  # the installed one fails until then.
+  home-manager.users.${config.hostSpec.username} = {lib, ...}: {
+    home.activation.brewTaps = lib.hm.dag.entryAfter ["writeBoundary"] ''
+      brewTapsChanged=
+      for library in ${lib.escapeShellArgs libraries}; do
+        if [ ! -w "$library" ] || [ ! -L "$library/Taps" ]; then
+          warnEcho "brewTaps: $library/Taps not a user-writable symlink, skipping (needs darwin-rebuild)"
+          continue
+        fi
+        if [ "$(readlink "$library/Taps")" != ${tapsEnv} ]; then
+          run /bin/ln -shf ${tapsEnv} "$library/Taps"
+          brewTapsChanged=1
+        fi
+      done
+    '';
+  };
+
   nix-homebrew = {
     user = config.hostSpec.username;
     enable = true;

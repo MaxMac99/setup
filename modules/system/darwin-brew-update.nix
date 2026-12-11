@@ -189,24 +189,39 @@ in {
   # to unload the old ones. Until then both sets may exist; the shared lock
   # dir keeps them from running concurrently.
   config = lib.mkIf cfg.enable {
-    home-manager.users.${config.hostSpec.username}.launchd.agents = {
-      # The script excludes casks with auto_updates (see header); --greedy
-      # would fight those apps' own updaters, so it must stay off.
-      brew-autoupdate = lib.mkIf (cfg.calendar != []) {
-        enable = true;
-        config = {
-          ProgramArguments = ["${script}/bin/brew-autoupdate" "scheduled"];
-          StartCalendarInterval = cfg.calendar;
-        };
-      };
+    # When brewTaps (darwin-homebrew.nix) just moved the taps, apply the new
+    # versions right away instead of waiting for the next agent slot. Same
+    # script, same lock, same skip list - so still no sudo prompt. Never fires
+    # during darwin-rebuild: root has re-pointed the taps before HM runs.
+    # Non-fatal: a failed upgrade must not abort the rest of the activation.
+    home-manager.users.${config.hostSpec.username} = {lib, ...}: {
+      home.activation.brewUpgrade = lib.hm.dag.entryAfter ["brewTaps"] ''
+        if [ -n "''${brewTapsChanged:-}" ]; then
+          verboseEcho "brewUpgrade: taps moved, upgrading"
+          run ${script}/bin/brew-autoupdate scheduled \
+            || warnEcho "brew-autoupdate failed - see ~/Library/Logs/brew-autoupdate.log"
+        fi
+      '';
 
-      brew-autoupdate-catchup = lib.mkIf cfg.catchup.enable {
-        enable = true;
-        config = {
-          ProgramArguments = ["${script}/bin/brew-autoupdate" "catchup"];
-          RunAtLoad = true;
-          EnvironmentVariables = {
-            BAU_MIN_DAYS = toString cfg.catchup.minDays;
+      launchd.agents = {
+        # The script excludes casks with auto_updates (see header); --greedy
+        # would fight those apps' own updaters, so it must stay off.
+        brew-autoupdate = lib.mkIf (cfg.calendar != []) {
+          enable = true;
+          config = {
+            ProgramArguments = ["${script}/bin/brew-autoupdate" "scheduled"];
+            StartCalendarInterval = cfg.calendar;
+          };
+        };
+
+        brew-autoupdate-catchup = lib.mkIf cfg.catchup.enable {
+          enable = true;
+          config = {
+            ProgramArguments = ["${script}/bin/brew-autoupdate" "catchup"];
+            RunAtLoad = true;
+            EnvironmentVariables = {
+              BAU_MIN_DAYS = toString cfg.catchup.minDays;
+            };
           };
         };
       };
