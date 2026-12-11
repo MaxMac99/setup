@@ -89,6 +89,7 @@
     "modules/apps/opencode-desktop.nix"
     "modules/apps/claude-code"
     "modules/apps/1password.nix"
+    "modules/apps/whatsapp.nix"
   ];
 
   # Ad-hoc packages & Pulumi secrets (personal use only)
