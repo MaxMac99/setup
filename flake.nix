@@ -249,6 +249,11 @@
           specialArgs = {inherit inputs;};
           modules = [./hosts/microvm/agent-vm];
         };
+        # The Mac's on-demand aarch64-linux builder (modules/apps/linux-builder-vm).
+        linux-builder-vm = nixpkgs.lib.nixosSystem {
+          specialArgs = {inherit inputs;};
+          modules = [./hosts/microvm/linux-builder-vm];
+        };
       };
   };
 }
