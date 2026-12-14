@@ -41,6 +41,7 @@
     "modules/apps/opencode"
     "modules/apps/claude-code"
     "modules/apps/t3code.nix"
+    "modules/apps/agent-vm"
     "modules/apps/herdr"
     "modules/apps/xcode.nix"
   ];
