@@ -58,7 +58,11 @@ in {
       }
       {
         image = "nix-store.img";
-        label = "nix-store";
+        # ⚠️ Not "nix-store": that is the label of microvm.nix's own erofs
+        # store disk, and the initrd mounts /nix/.ro-store by it. With both
+        # labelled the same, it mounted this volume there and dropped into
+        # emergency mode.
+        label = "nix-rw-store";
         mountPoint = "/nix/.rw-store";
         size = 40 * 1024;
       }
