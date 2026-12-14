@@ -11,8 +11,6 @@
   };
 
   imports = map lib.custom.relativeToRoot [
-    # System
-    "modules/system/darwin-linux-builder.nix"
     # User profiles
     "modules/profiles/core-user"
     "modules/profiles/development.nix"
