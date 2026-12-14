@@ -41,6 +41,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     meridian.url = "github:rynfar/meridian";
+    # Runner for the agent sandbox VM (hosts/microvm/agent-vm), vfkit on macOS.
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
@@ -235,6 +240,15 @@
           value = mkNixosHost host;
         })
         (builtins.attrNames (builtins.readDir ./hosts/nixos))
-      );
+      )
+      // {
+        # Not a fleet host: a sandbox VM the Mac runs for coding agents
+        # (modules/apps/agent-vm). Deliberately without mkNixosHost's
+        # modules - no overlay, no sops, no fleet sshd, no host keys of ours.
+        agent-vm = nixpkgs.lib.nixosSystem {
+          specialArgs = {inherit inputs;};
+          modules = [./hosts/microvm/agent-vm];
+        };
+      };
   };
 }
