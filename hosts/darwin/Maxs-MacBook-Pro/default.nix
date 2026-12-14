@@ -31,8 +31,6 @@
     "modules/apps/affinity.nix"
     "modules/apps/bambu-studio.nix"
     "modules/apps/autodesk-fusion.nix"
-    "modules/apps/arc.nix"
-    "modules/apps/dia.nix"
     "modules/apps/zen.nix"
     "modules/apps/docker-desktop.nix"
     "modules/apps/insomnia.nix"
@@ -86,7 +84,6 @@
     # kubeconfig contexts reach the API directly over each site's LAN.
     "modules/apps/tailscale.nix"
     "modules/apps/opencode"
-    "modules/apps/opencode-desktop.nix"
     "modules/apps/claude-code"
     "modules/apps/1password.nix"
     "modules/apps/whatsapp.nix"
