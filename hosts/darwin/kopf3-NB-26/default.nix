@@ -41,6 +41,7 @@
     "modules/apps/t3code.nix"
     "modules/apps/agent-vm"
     "modules/apps/linux-builder-vm"
+    "modules/apps/swiftbar.nix"
     "modules/apps/herdr"
     "modules/apps/xcode.nix"
   ];

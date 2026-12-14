@@ -21,6 +21,8 @@
   hostKeyFromMac ? false,
   # Extra shell for the CLI's `case`, before the usage fallback.
   extraCommands ? "",
+  # Offer "Start" in the menu bar. Off for VMs that only run on demand.
+  startable ? true,
 }: let
   home = "/Users/${username}";
   stateDir = "${home}/.local/share/${name}";
@@ -128,7 +130,14 @@
   };
 
   hm = {lib, ...}: {
+    imports = [./menubar.nix];
     home.packages = [cli];
+    # Configured, not measured: the guest's memory is charged to a
+    # Virtualization XPC process, so vfkit's own RSS says nothing.
+    darwinVms.${name} = {
+      inherit cli startable;
+      info = "${toString guest.microvm.vcpu} CPU · ${toString (guest.microvm.mem / 1024)} GB";
+    };
 
     # The dedicated client key pair. Only the public half enters the VM,
     # through the share above - plus, with hostKeyFromMac, the guest's host

@@ -22,6 +22,7 @@
     inherit (config.hostSpec) username;
     guestUser = "builder";
     hostKeyFromMac = true;
+    startable = false;
     extraCommands = ''
       run)
         shift
