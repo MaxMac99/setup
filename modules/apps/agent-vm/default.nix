@@ -59,10 +59,11 @@
       sock="$state_dir/control.sock"
       key="$state_dir/id_ed25519"
 
+      # Newest lease first; stale ones for the same MAC follow it.
       vm_ip() {
         awk -v mac=${lib.escapeShellArg leaseMac} '
           /ip_address=/ { ip = substr($0, index($0, "=") + 1) }
-          /hw_address=/ { hw = substr($0, index($0, ",") + 1); if (hw == mac) found = ip }
+          /hw_address=/ { hw = substr($0, index($0, ",") + 1); if (hw == mac && found == "") found = ip }
           END { if (found != "") print found; else exit 1 }
         ' /var/db/dhcpd_leases 2>/dev/null
       }

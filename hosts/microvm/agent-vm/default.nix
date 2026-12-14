@@ -75,6 +75,9 @@ in {
   systemd.network.networks."10-uplink" = {
     matchConfig.Type = "ether";
     networkConfig.DHCP = "yes";
+    # networkd sends a DUID by default, and macOS then records that instead
+    # of the MAC in /var/db/dhcpd_leases, where `agent-vm ip` looks it up.
+    dhcpV4Config.ClientIdentifier = "mac";
   };
 
   users = {
