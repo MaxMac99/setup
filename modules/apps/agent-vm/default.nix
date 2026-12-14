@@ -8,7 +8,7 @@
 #   agent-vm start | stop | status | ip | ssh [cmd] | log
 #
 # The VM is not started at login: it holds up to 4 GB. `agent-vm start`
-# brings it up; a crash restarts it, a clean `stop` leaves it stopped.
+# brings it up; it stays down after a stop or a crash.
 {
   config,
   inputs,
@@ -118,10 +118,16 @@ in {
     launchd.agents.agent-vm = {
       enable = true;
       config = {
-        ProgramArguments = ["${runner}/bin/microvm-run"];
+        # vfkit puts the guest's serial console on stdio and switches stdin
+        # to raw mode, which fails with "operation not supported by device"
+        # on launchd's /dev/null. script(1) gives it a pty; the console still
+        # lands in console.log.
+        ProgramArguments = ["/usr/bin/script" "-q" "/dev/null" "${runner}/bin/microvm-run"];
         WorkingDirectory = stateDir;
+        # Started only by `agent-vm start`, and never restarted by launchd: a
+        # VM that fails to start would otherwise loop every 10 s.
         RunAtLoad = false;
-        KeepAlive.SuccessfulExit = false;
+        KeepAlive = false;
         StandardOutPath = "${stateDir}/console.log";
         StandardErrorPath = "${stateDir}/console.log";
       };
