@@ -108,7 +108,7 @@ in {
       }
     ];
     # The Mac generates a dedicated key pair and hands the public half in via
-    # a virtiofs share at /run/host (modules/apps/agent-vm), so no key is
+    # a virtiofs share at /mnt/host (modules/apps/agent-vm), so no key is
     # baked into this config. Copied rather than read in place: the share
     # shows the Mac's uid, which sshd's StrictModes rejects.
     authorizedKeysFiles = ["/run/sshd-keys/%u"];
@@ -118,11 +118,11 @@ in {
     description = "Install the host-provided SSH key for ${user}";
     wantedBy = ["sshd.service"];
     before = ["sshd.service"];
-    unitConfig.RequiresMountsFor = "/run/host";
+    unitConfig.RequiresMountsFor = "/mnt/host";
     serviceConfig.Type = "oneshot";
     script = ''
       install -d -m 0755 /run/sshd-keys
-      install -m 0644 /run/host/authorized_keys /run/sshd-keys/${user}
+      install -m 0644 /mnt/host/authorized_keys /run/sshd-keys/${user}
     '';
   };
 

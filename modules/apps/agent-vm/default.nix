@@ -30,7 +30,9 @@
             proto = "virtiofs";
             tag = "host";
             source = "${stateDir}/host";
-            mountPoint = "/run/host";
+            # Not /run/host: systemd reserves that for container managers, and
+            # the share was silently never mounted there.
+            mountPoint = "/mnt/host";
           }
         ];
       }
