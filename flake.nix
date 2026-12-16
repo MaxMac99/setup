@@ -77,6 +77,7 @@
           ./modules/system/base.nix
           ./modules/system/darwin.nix
           ./modules/system/darwin-homebrew.nix
+          ./modules/system/darwin-brew-install.nix
           ./modules/system/darwin-brew-update.nix
           ./modules/system/darwin-hm-switch.nix
           home-manager.darwinModules.home-manager

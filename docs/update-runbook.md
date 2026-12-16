@@ -133,7 +133,8 @@ Das zieht: `home.packages`, nvim/direnv/zsh/opencode-Config, HM-LaunchAgents
 (inkl. `brew-autoupdate`), User-Defaults, sops-Secrets. **Nicht** erfasst:
 `/etc`, nix-daemon-Settings, `system.defaults`, `environment.systemPackages`,
 nix-homebrew (brew selbst), brew bundle. Die Taps biegt `hm-switch` dagegen
-mit um und startet bei Änderung `brew-autoupdate`. Rhythmus: `hm-switch` für den
+mit um, installiert fehlende deklarierte Casks/Formeln und startet bei
+Tap-Änderung `brew-autoupdate`. Rhythmus: `hm-switch` für den
 Alltag, echter Rebuild bei Admin-Gelegenheit (admin-by-request).
 
 Alle Rezepte (zsh, opencode, neue Tools/Apps, Updates):

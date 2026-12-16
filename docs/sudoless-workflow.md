@@ -152,7 +152,7 @@ Die Reihenfolge ist zugleich die Empfehlung:
    unter `~/Applications/Home Manager Apps/`, komplett ohne sudo. Updates
    kommen über Renovate (nixpkgs-Bump) + `hm-switch`.
 
-2. **Nur als Homebrew-Cask?** Deklarieren und per Rebuild installieren:
+2. **Nur als Homebrew-Cask?** Deklarieren, dann `hm-switch`:
 
    ```nix
    # modules/apps/<app>.nix
@@ -160,31 +160,32 @@ Die Reihenfolge ist zugleich die Empfehlung:
    ```
 
    ```bash
-   sudo darwin-rebuild switch --flake .#kopf3-NB-26
+   hm-switch
    ```
 
-   `hm-switch` reicht hier nicht: Es biegt nur die Taps um und aktualisiert
-   vorhandene Casks. Neue installiert erst `brew bundle` im Rebuild.
+   Der Schritt `brewInstall` (`modules/system/darwin-brew-install.nix`)
+   installiert jeden deklarierten, aber fehlenden Cask. Er fragt nie nach
+   einem Passwort: Was Admin-Rechte braucht, überspringt er mit Hinweis.
+   Entfernt wird nichts: Ein nicht mehr deklarierter Cask verschwindet erst
+   beim Rebuild (`homebrew.onActivation.cleanup = "uninstall"`).
    ⚠️ **Kein `brew install` von Hand.** Installationen laufen immer über
-   dieses Repo. `homebrew.onActivation.cleanup = "uninstall"` entfernt beim
-   Rebuild ohnehin jeden Cask, der nicht deklariert ist.
+   dieses Repo.
 
    Grenzen:
-   - Casks mit `.pkg`-Installer (Treiber, Systemerweiterungen) verlangen
-     immer ein Admin-Passwort. Die bleiben beim Rebuild.
+   - Casks mit `pkg`- oder `installer`-Artefakt (Treiber, Systemerweiterungen,
+     Hersteller-Installer) bleiben beim Rebuild.
    - Auf `kopf3-NB-26` landen Casks in `~/Applications`
      (`homebrew.caskArgs.appdir`, für Handinstallationen
      `HOMEBREW_CASK_OPTS`), damit die eingebauten Updater ohne Passwort
      laufen. Ausnahmen, die nur aus `/Applications` laufen (1Password,
      Docker Desktop, Tunnelblick), pinnen `args.appdir` im eigenen Modul.
-     Von Hand installiert brauchen sie `--appdir=/Applications` und damit
-     Admin-Rechte. Auf dem privaten Mac bleibt alles in `/Applications`.
+     Auch sie installiert dort nur der Rebuild. Auf dem privaten Mac bleibt alles in `/Applications`.
 
 3. **Weder noch** (DMG, App Store): von Hand installieren. Das ist dann
    bewusst nicht deklarativ.
 
 Formeln funktionieren genauso wie Casks: in `homebrew.brews` deklarieren,
-dann Rebuild.
+dann `hm-switch`.
 
 ### Updates holen
 
@@ -219,11 +220,13 @@ Dock, Finder, Trackpad und die übrigen Einstellungen stehen noch in
 - `environment.systemPackages`, alles unter `/etc`, nix-daemon-Settings
   (`nix.settings`, Caches, `trusted-users`)
 - nix-darwin `launchd.daemons` / `launchd.user.agents`
-- Homebrew: brew selbst (`Library/Homebrew`, `bin/brew`), `brew bundle` inkl.
-  Cleanup, `.pkg`-Casks. Die Taps biegt `hm-switch` um
-  (`brewTaps` in `modules/system/darwin-homebrew.nix`).
+- Homebrew: brew selbst (`Library/Homebrew`, `bin/brew`), Entfernen nicht
+  deklarierter Pakete, Casks mit Installer oder Ziel `/Applications`
+  (Arbeits-Mac), App-Store-Apps. Taps und fehlende Casks/Formeln erledigt
+  `hm-switch` (`brewTaps`, `brewInstall`).
 
-**Faustregel:** Steht es unter `home-manager.users.…`, reicht `hm-switch`.
+**Faustregel:** Steht es unter `home-manager.users.…`, reicht `hm-switch`
+(Ausnahme: `homebrew.casks`/`brews`, siehe oben).
 Steht es auf oberster Ebene eines Moduls, braucht es den Rebuild.
 
 ## Wenn etwas hakt
