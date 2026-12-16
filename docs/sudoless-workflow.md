@@ -152,7 +152,7 @@ Die Reihenfolge ist zugleich die Empfehlung:
    unter `~/Applications/Home Manager Apps/`, komplett ohne sudo. Updates
    kommen über Renovate (nixpkgs-Bump) + `hm-switch`.
 
-2. **Nur als Homebrew-Cask?** Deklarieren *und* direkt installieren:
+2. **Nur als Homebrew-Cask?** Deklarieren und per Rebuild installieren:
 
    ```nix
    # modules/apps/<app>.nix
@@ -160,14 +160,14 @@ Die Reihenfolge ist zugleich die Empfehlung:
    ```
 
    ```bash
-   brew install --cask <app>     # jetzt, als User, kein sudo
+   sudo darwin-rebuild switch --flake .#kopf3-NB-26
    ```
 
-   Die Deklaration wird erst beim nächsten Admin-Rebuild wirksam; bis dahin
-   ist die App einfach schon da, und der Rebuild findet nichts mehr zu tun.
-   ⚠️ **Beides ist nötig:** `homebrew.onActivation.cleanup = "uninstall"`
-   entfernt beim Rebuild jeden Cask, der *nicht* deklariert ist. Eine nur
-   per `brew install` installierte App ist danach weg.
+   `hm-switch` reicht hier nicht: Es biegt nur die Taps um und aktualisiert
+   vorhandene Casks. Neue installiert erst `brew bundle` im Rebuild.
+   ⚠️ **Kein `brew install` von Hand.** Installationen laufen immer über
+   dieses Repo. `homebrew.onActivation.cleanup = "uninstall"` entfernt beim
+   Rebuild ohnehin jeden Cask, der nicht deklariert ist.
 
    Grenzen:
    - Casks mit `.pkg`-Installer (Treiber, Systemerweiterungen) verlangen
@@ -183,8 +183,8 @@ Die Reihenfolge ist zugleich die Empfehlung:
 3. **Weder noch** (DMG, App Store): von Hand installieren. Das ist dann
    bewusst nicht deklarativ.
 
-Formeln (`brew install <formula>`) funktionieren genauso wie Casks:
-`homebrew.brews` deklarieren und direkt installieren.
+Formeln funktionieren genauso wie Casks: in `homebrew.brews` deklarieren,
+dann Rebuild.
 
 ### Updates holen
 
