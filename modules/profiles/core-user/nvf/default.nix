@@ -113,8 +113,11 @@
 
       theme = {
         enable = true;
-        name = "onedark";
-        style = "deep";
+        themes.onedark = {
+          enable = true;
+          setupOpts.style = "deep";
+        };
+        default = "onedark";
       };
 
       undoFile.enable = true;
