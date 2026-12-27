@@ -1,9 +1,4 @@
-{
-  pkgs,
-  lib,
-  hostSpec,
-  ...
-}: {
+{lib, ...}: {
   programs.nvf.settings.vim.autocomplete = {
     blink-cmp = {
       enable = true;
@@ -25,27 +20,12 @@
           "snippets"
           "buffer"
         ];
-        sources.providers = lib.optionalAttrs (!hostSpec.isMinimal) {
-          copilot = {
-            name = "copilot";
-            module = "blink-copilot";
-            score_offset = 100;
-            async = true;
-          };
-        };
         completion.menu.draw.columns = lib.generators.mkLuaInline ''          {
                     { 'kind_icon' },
                     { 'label', 'label_description', gap = 2 },
                     { 'kind' },
                     { 'source_name' }
                   }'';
-      };
-      sourcePlugins = lib.optionalAttrs (!hostSpec.isMinimal) {
-        copilot = {
-          enable = true;
-          package = pkgs.vimPlugins.blink-copilot;
-          module = "blink-copilot";
-        };
       };
     };
   };

@@ -121,24 +121,6 @@
     }
     {
       mode = ["n" "v"];
-      key = "<leader>aa";
-      action = "<cmd>CopilotChatToggle<CR>";
-      desc = "Toggle Copilot";
-    }
-    {
-      mode = ["n" "v"];
-      key = "<leader>ax";
-      action = "<cmd>CopilotChatReset<CR>";
-      desc = "Clear Copilot";
-    }
-    {
-      mode = ["n" "v"];
-      key = "<leader>ap";
-      action = "<cmd>CopilotChatPrompts<CR>";
-      desc = "Copilot Prompt Action";
-    }
-    {
-      mode = ["n" "v"];
       key = "<leader>ac";
       action = "<cmd>ClaudeCode<CR>";
       desc = "Toggle Claude Code";
