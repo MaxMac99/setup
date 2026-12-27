@@ -27,9 +27,15 @@
       python = {
         enable = true;
         lsp.servers = ["pyright"];
+        # debugpy's hardcode-lldb.patch pulls lldb (same uncached lldb as rust.dap below).
+        dap.enable = false;
       };
       rust = {
         enable = true;
+        # DAP pulls codelldb -> lldb, which is uncached on darwin and fails to
+        # build from source (its link step calls `xcrun codesign`, absent in
+        # the sandbox). Re-enable once lldb is in the binary cache again.
+        dap.enable = false;
         extensions = {
           crates-nvim.enable = true;
         };
