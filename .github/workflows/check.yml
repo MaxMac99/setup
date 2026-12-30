@@ -39,4 +39,4 @@ jobs:
         run: |
           nix build .#opencode-config .#meridian
           jq -e '.provider.anthropic.options.baseURL == "http://127.0.0.1:3456/v1"' result/opencode.json
-          test -f result/skills/plan/SKILL.md
+          test -f result/skills/concept/SKILL.md
