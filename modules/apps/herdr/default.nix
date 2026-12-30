@@ -118,19 +118,19 @@
   ownMods = lib.genAttrs ["board" "launch" "prs" "skills" "threads"] (name: ./mods + "/${name}");
   mods = t3Mods // chatMods // ownMods // {"usage-limits" = "${usageLimits}/mods/usage-limits";};
 
-  # Keys merged into keys.json: the layout's own, then ours. A key the person
-  # bound to something else is overwritten only if it is one of these.
-  keys = (pkgs.formats.json {}).generate "herdr-keys.json" (lib.recursiveUpdate
-    (lib.importJSON "${t3}/keys.json")
-    {
-      global = {
-        "cmd-i" = "mod.open:new-chat"; # herdr-chat's launcher
-        "cmd-shift-n" = "mod.open:launch";
-        "cmd-shift-o" = "mod.open:prs";
-        "cmd-shift-k" = "mod.open:skills";
-        "cmd-shift-m" = "mod.open:board";
-      };
-    });
+  # Our keys, merged into keys.json after the layout's own. A key the person
+  # bound to something else is overwritten only if it is in one of the two.
+  # ⚠️ The layout's keys.json is read in the sync script, never with importJSON:
+  # that builds ${t3} during evaluation, which CI's Linux runner cannot do.
+  keys = (pkgs.formats.json {}).generate "herdr-keys.json" {
+    global = {
+      "cmd-i" = "mod.open:new-chat"; # herdr-chat's launcher
+      "cmd-shift-n" = "mod.open:launch";
+      "cmd-shift-o" = "mod.open:prs";
+      "cmd-shift-k" = "mod.open:skills";
+      "cmd-shift-m" = "mod.open:board";
+    };
+  };
 
   profiled = "${config.hostSpec.home}/.config/claude-profiles/bin/claude-profiled";
 
@@ -173,7 +173,7 @@
     keys="$app/keys.json"
     [ -s "$keys" ] || printf '{}\n' > "$keys"
     tmp="$(mktemp)"
-    ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$keys" ${keys} > "$tmp"
+    ${pkgs.jq}/bin/jq -s '.[0] * .[1] * .[2]' "$keys" ${t3}/keys.json ${keys} > "$tmp"
     mv "$tmp" "$keys"
   '';
 in {
